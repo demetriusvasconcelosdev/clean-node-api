@@ -65,3 +65,50 @@ Após `npm install`, o husky ativa os hooks: `pre-commit` roda `lint-staged` e `
 | GET    | `/api/surveys/:surveyId/results` | autenticado |
 
 A autenticação usa o header `x-access-token`.
+
+<!-- fluxo -->
+## Enquetes e votos
+
+Crie a conta, faça login e envie o token no cabeçalho `x-access-token`. O teste usou uma enquete previamente inserida no MongoDB local. O Swagger da aplicação está em [api-docs](http://127.0.0.1:5050/api-docs/).
+
+### Regras de negócio
+
+- O cadastro exige confirmação de senha e recusa e-mail já cadastrado.
+- A criação de enquetes exige perfil de administrador. A listagem, o voto e a consulta dos resultados exigem autenticação.
+- O voto precisa corresponder a uma alternativa. Ao votar novamente, a conta substitui sua escolha. O resultado traz contagem, percentual e indicação do voto atual.
+
+### Fluxo HTTP verificado
+
+| Etapa | Ação | Requisição | HTTP |
+| ---: | --- | --- | ---: |
+| 1 | Criar conta | `POST /api/signup` | 200 |
+| 2 | Iniciar sessão | `POST /api/login` | 200 |
+| 3 | Listar enquetes | `GET /api/surveys` | 200 |
+| 4 | Votar | `PUT /api/surveys/{id}/results` | 200 |
+| 5 | Consultar resultado | `GET /api/surveys/{id}/results` | 200 |
+
+### Swagger e exemplos
+
+O [contrato OpenAPI](docs/fluxo/openapi.json) reúne as operações do exemplo e as respostas da execução local em `http://127.0.0.1:5050`. Use credenciais de teste próprias e os valores de sessão devolvidos pela sua instância.
+
+<details>
+<summary>Abrir o contrato no Swagger UI local</summary>
+
+Na raiz do repositório, execute o comando abaixo e abra [o Swagger UI](http://127.0.0.1:8091). O contêiner serve a documentação. Inicie a aplicação separadamente para consultar as rotas. As chamadas pelo navegador dependem das permissões de origem da API.
+
+```sh
+docker run --rm -p 127.0.0.1:8091:8080 \
+  -v "$PWD/docs/fluxo:/exemplos:ro" \
+  -e SWAGGER_JSON=/exemplos/openapi.json swaggerapi/swagger-ui
+```
+
+</details>
+
+**1. Swagger UI com as operações de enquetes e votos**
+
+![Swagger UI com as operações de enquetes e votos](docs/fluxo/1.png)
+
+**2. Votar no Swagger UI**
+
+![Votar no Swagger UI](docs/fluxo/2.png)
+<!-- /fluxo -->

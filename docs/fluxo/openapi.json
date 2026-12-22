@@ -1,0 +1,469 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "version": "1.0.0",
+    "title": "Enquetes e votos",
+    "description": "Crie a conta, faça login e envie o token no cabeçalho `x-access-token`. O teste usou uma enquete previamente inserida no MongoDB local. O Swagger da aplicação está em [api-docs](http://127.0.0.1:5050/api-docs/)."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:5050",
+      "description": "Execução local"
+    }
+  ],
+  "paths": {
+    "/api/signup": {
+      "post": {
+        "tags": [
+          "Fluxo local"
+        ],
+        "summary": "Criar conta",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accessToken": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "accessToken": "<token>",
+                  "name": "Ana"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "writeOnly": true
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "passwordConfirmation": {
+                    "type": "string",
+                    "format": "password",
+                    "writeOnly": true
+                  }
+                }
+              },
+              "example": {
+                "email": "ana@example.org",
+                "password": "<use-um-valor-local>",
+                "name": "Ana",
+                "passwordConfirmation": "<use-um-valor-local>"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/login": {
+      "post": {
+        "tags": [
+          "Fluxo local"
+        ],
+        "summary": "Iniciar sessão",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accessToken": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "accessToken": "<token>",
+                  "name": "Ana"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "writeOnly": true
+                  }
+                }
+              },
+              "example": {
+                "email": "ana@example.org",
+                "password": "<use-um-valor-local>"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/surveys": {
+      "get": {
+        "tags": [
+          "Fluxo local"
+        ],
+        "summary": "Listar enquetes",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "question": {
+                        "type": "string"
+                      },
+                      "answers": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "answer": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "didAnswer": {
+                        "type": "boolean"
+                      },
+                      "id": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "question": "Qual dia para a entrega?",
+                    "answers": [
+                      {
+                        "answer": "Segunda"
+                      },
+                      {
+                        "answer": "Quinta"
+                      }
+                    ],
+                    "date": "2026-12-22T20:07:42.590Z",
+                    "didAnswer": false,
+                    "id": "6b2ad88e729d863dfb309a89"
+                  }
+                ]
+              }
+            }
+          },
+          "403": {
+            "description": "Acesso negado"
+          }
+        },
+        "security": [
+          {
+            "acesso": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Administração"
+        ],
+        "summary": "Criar enquete como administrador",
+        "security": [
+          {
+            "acesso": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "question": {
+                    "type": "string"
+                  },
+                  "answers": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "answer": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "question": "Qual dia para a entrega?",
+                "answers": [
+                  {
+                    "answer": "Segunda"
+                  },
+                  {
+                    "answer": "Quinta"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Enquete criada"
+          },
+          "403": {
+            "description": "Acesso negado"
+          }
+        }
+      }
+    },
+    "/api/surveys/{id}/results": {
+      "put": {
+        "tags": [
+          "Fluxo local"
+        ],
+        "summary": "Votar",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "surveyId": {
+                      "type": "string"
+                    },
+                    "question": {
+                      "type": "string"
+                    },
+                    "date": {
+                      "type": "string"
+                    },
+                    "answers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "answer": {
+                            "type": "string"
+                          },
+                          "count": {
+                            "type": "integer"
+                          },
+                          "percent": {
+                            "type": "integer"
+                          },
+                          "isCurrentAccountAnswer": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "surveyId": "6b2ad88e729d863dfb309a89",
+                  "question": "Qual dia para a entrega?",
+                  "date": "2026-12-22T20:07:42.590Z",
+                  "answers": [
+                    {
+                      "answer": "Quinta",
+                      "count": 1,
+                      "percent": 100,
+                      "isCurrentAccountAnswer": true
+                    },
+                    {
+                      "answer": "Segunda",
+                      "count": 0,
+                      "percent": 0,
+                      "isCurrentAccountAnswer": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acesso negado"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Use o identificador retornado na etapa anterior.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "acesso": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "answer": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "answer": "Quinta"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Fluxo local"
+        ],
+        "summary": "Consultar resultado",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "surveyId": {
+                      "type": "string"
+                    },
+                    "question": {
+                      "type": "string"
+                    },
+                    "date": {
+                      "type": "string"
+                    },
+                    "answers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "answer": {
+                            "type": "string"
+                          },
+                          "count": {
+                            "type": "integer"
+                          },
+                          "percent": {
+                            "type": "integer"
+                          },
+                          "isCurrentAccountAnswer": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "surveyId": "6b2ad88e729d863dfb309a89",
+                  "question": "Qual dia para a entrega?",
+                  "date": "2026-12-22T20:07:42.590Z",
+                  "answers": [
+                    {
+                      "answer": "Quinta",
+                      "count": 1,
+                      "percent": 100,
+                      "isCurrentAccountAnswer": true
+                    },
+                    {
+                      "answer": "Segunda",
+                      "count": 0,
+                      "percent": 0,
+                      "isCurrentAccountAnswer": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acesso negado"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Use o identificador retornado na etapa anterior.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "acesso": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "acesso": {
+        "type": "apiKey",
+        "name": "x-access-token",
+        "in": "header"
+      }
+    }
+  }
+}
